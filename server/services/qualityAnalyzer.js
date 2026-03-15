@@ -1,5 +1,5 @@
 /**
- * Quality Analyzer — orchestrates the 27-point assessment.
+ * Quality Analyzer — orchestrates the 30-point assessment.
  *
  * Fetches data from GitHub, delegates to category check modules,
  * calculates scores, and generates the coach plan and repo DNA.
