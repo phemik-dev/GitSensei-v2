@@ -2,6 +2,7 @@ const db = require('../db');
 const logger = require('../utils/logger');
 const GitHubService = require('./githubService');
 const { NotFoundError, ValidationError, AuthenticationError } = require('../utils/errors');
+const activityService = require('./activityService');
 
 /**
  * Map a GitHub API repo object to our database columns.
@@ -96,6 +97,16 @@ async function syncFromGitHub(userId, githubToken) {
   }
 
   logger.info({ userId, synced }, 'Repos synced to database');
+
+  // Fire-and-forget activity log
+  activityService
+    .log('sync', {
+      userId,
+      entityType: 'repository',
+      details: { synced, total: allRepos.length },
+    })
+    .catch(() => {});
+
   return { synced, total: allRepos.length };
 }
 
@@ -166,6 +177,15 @@ async function deleteById(id) {
   }
 
   logger.info({ repoId: id }, 'Repository deleted');
+
+  // Fire-and-forget activity log
+  activityService
+    .log('repo_deleted', {
+      entityType: 'repository',
+      entityId: id,
+    })
+    .catch(() => {});
+
   return { deleted: true };
 }
 

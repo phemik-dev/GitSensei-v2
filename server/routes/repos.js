@@ -1,7 +1,8 @@
 const { Router } = require('express');
-const { param } = require('express-validator');
+const { param, body } = require('express-validator');
 const repoService = require('../services/repoService');
 const authService = require('../services/authService');
+const projectService = require('../services/projectService');
 const { authenticate } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 
@@ -35,5 +36,20 @@ router.delete('/:id', authenticate, validateId, async (req, res) => {
   await repoService.deleteById(req.params.id);
   res.json({ message: 'Repository deleted' });
 });
+
+// ── POST /api/repos/:id/project ─────────────────────────
+router.post(
+  '/:id/project',
+  authenticate,
+  [
+    param('id').isUUID().withMessage('Invalid repository ID format'),
+    body('project_id').isUUID().withMessage('Valid project_id is required'),
+    validate,
+  ],
+  async (req, res) => {
+    await projectService.assignRepo(req.params.id, req.body.project_id);
+    res.json({ message: 'Repository assigned to project' });
+  },
+);
 
 module.exports = router;

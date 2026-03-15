@@ -8,6 +8,7 @@ const GitHubService = require('./githubService');
 const repoService = require('./repoService');
 const { analyzeRepo } = require('./qualityAnalyzer');
 const { NotFoundError, AuthenticationError } = require('../utils/errors');
+const activityService = require('./activityService');
 
 /**
  * Run a quality assessment on a repository and store results.
@@ -77,6 +78,17 @@ async function assessRepo(repoId, userId, githubToken) {
     { repoId, assessmentId: assessment.id, score: result.score, grade: result.grade },
     'Assessment stored',
   );
+
+  // Fire-and-forget activity log
+  activityService
+    .log('assessment', {
+      repoId,
+      userId,
+      entityType: 'repository',
+      entityId: repoId,
+      details: { score: result.score, grade: result.grade },
+    })
+    .catch(() => {});
 
   return {
     id: assessment.id,

@@ -351,6 +351,44 @@ describe('Repo Routes', () => {
     });
   });
 
+  // ── POST /api/repos/:id/project ─────────────────────
+  describe('POST /api/repos/:id/project', () => {
+    it('should assign a repo to a project', async () => {
+      const token = makeToken();
+      db.query
+        .mockResolvedValueOnce({ rows: [{ id: VALID_UUID_2 }] }) // project exists
+        .mockResolvedValueOnce({ rows: [{ id: VALID_UUID }] }); // update repo
+
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
+        .post(`/api/repos/${VALID_UUID}/project`)
+        .set('Authorization', `Bearer ${token}`)
+        .set('X-CSRF-Token', csrfToken)
+        .send({ project_id: VALID_UUID_2 });
+
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveProperty('message', 'Repository assigned to project');
+    });
+
+    it('should return 400 for invalid project_id', async () => {
+      const token = makeToken();
+
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
+        .post(`/api/repos/${VALID_UUID}/project`)
+        .set('Authorization', `Bearer ${token}`)
+        .set('X-CSRF-Token', csrfToken)
+        .send({ project_id: 'not-a-uuid' });
+
+      expect(res.status).toBe(400);
+      expectErrorResponse(res.body, 400, /Valid project_id is required/);
+    });
+  });
+
   // ── Rate limiting headers ─────────────────────────────
   describe('Rate limiting', () => {
     it('should include rate limit headers in API responses', async () => {

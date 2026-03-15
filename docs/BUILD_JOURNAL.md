@@ -177,4 +177,45 @@ The CodeyBee agent's quality gate, technical audit, and skeptical research proto
 
 ---
 
+## Phase 4: Projects & Dashboard (2026-03-15)
+
+### What Was Built
+- Database migration 005: projects, project_members, activity_log tables + project_id on repositories
+- ProjectService (233 lines): create with slug generation, list (role-aware), get with members/repos, update, add/remove members, assign repos
+- ActivityService (90 lines): fire-and-forget logging, list with filters, dashboard aggregation
+- DashboardService (71 lines): parallel queries for repo/project counts, grade/language distributions, timestamps, recent activity
+- Project routes (79 lines): 5 endpoints (CRUD + members)
+- Activity route (22 lines): list with optional filters
+- Dashboard route (17 lines): aggregate stats
+- Repo assignment endpoint added to repos routes: POST /api/repos/:id/project
+- Activity logging wired into assessmentService (after assessRepo), repoService (after sync and delete) — fire-and-forget pattern ensures logging failures never break main operations
+- 30 new integration tests across 3 test files
+
+### Score After Phase 4
+**380 tests, 16 suites, 0 lint errors.** All new source files under 300 lines.
+
+### What Went Right
+- Fire-and-forget pattern for activity logging: `.catch(() => {})` ensures existing tests and operations are unaffected
+- Service layer pattern maintained throughout — routes remain thin
+- All POST/PUT/DELETE tests properly fetch CSRF tokens before requests
+- Dashboard uses `Promise.all` for parallel queries — performant by design
+- Slug generation with conflict detection prevents duplicate projects
+
+### Key Decision: Fire-and-Forget Activity Logging
+Activity logging is wired into existing flows (assessment, sync, delete) but uses `.catch(() => {})` to ensure logging failures never break the main operation. This is intentional: activity logging is observability, not business logic. If logging fails, the user should still get their assessment result.
+
+---
+
+## Metrics Tracker (Updated)
+
+| Metric | Phase 0 | Phase 1 | Phase 2 | Post-Audit Fix | Phase 4 |
+|---|---|---|---|---|---|
+| Tests | 31 | 70 | 111 | 117 | 380 |
+| Test Suites | 2 | 4 | 7 | 7 | 16 |
+| Source Files | 7 | 12 | 15 | 17 | 23 |
+| Largest File | 157 | 262 | 292 | 364 (test) | 402 (test) |
+| Lint Errors | 0 | 0 | 0 | 0 | 0 |
+
+---
+
 *This journal will be updated after every phase, audit, and significant decision.*

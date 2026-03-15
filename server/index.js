@@ -50,10 +50,17 @@ const qualityRoutes = require('./routes/quality');
 const { authenticate } = require('./middleware/auth');
 const cache = require('./utils/cache');
 
+const projectRoutes = require('./routes/projects');
+const activityRoutes = require('./routes/activity');
+const dashboardRoutes = require('./routes/dashboard');
+
 app.use('/api/auth', authRoutes);
 app.use('/api/repos', repoRoutes);
 app.use('/api/quality', qualityRoutes);
 app.use('/api', qualityRoutes);
+app.use('/api/projects', projectRoutes);
+app.use('/api/activity', activityRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // ── Cache management ─────────────────────────────────
 app.post('/api/cache/clear', authenticate, (_req, res) => {

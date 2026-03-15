@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- Phase 4: Projects, Dashboard, and Activity Logging
+- Database migration 005: projects, project_members, activity_log tables; project_id column on repositories
+- ProjectService: create (with slug generation), list (role-aware), get (with members/repos), update, member management, repo assignment
+- ActivityService: fire-and-forget activity logging, list with filters, dashboard aggregation
+- DashboardService: aggregate stats (repo/project counts, scores, grade/language distributions, timestamps)
+- Project routes: POST/GET/PUT /api/projects, POST/DELETE members, POST /api/repos/:id/project (7 endpoints)
+- Activity route: GET /api/activity with optional project_id, repo_id, limit filters
+- Dashboard route: GET /api/dashboard with aggregated stats
+- Activity logging wired into assessment (assessRepo), sync (syncFromGitHub), and delete (deleteById) flows
+- Integration tests for all new endpoints with CSRF token and auth validation
 - Phase 3: Quality Assessment Engine (core product feature)
 - 30-point automated quality assessment with content-level analysis across 7 categories
 - Quality check definitions: foundation, documentation, code health, testing, security, CI/CD, community
