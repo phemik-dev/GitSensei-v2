@@ -1,0 +1,46 @@
+{
+  "name": "gitsensei-v2",
+  "version": "0.0.1",
+  "description": "Enterprise code quality platform — assess, coach, improve",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "jest --runInBand --forceExit",
+    "test:coverage": "jest --runInBand --forceExit --coverage",
+    "lint": "eslint server/ tests/",
+    "lint:fix": "eslint server/ tests/ --fix",
+    "format": "prettier --write 'server/**/*.js' 'tests/**/*.js'",
+    "format:check": "prettier --check 'server/**/*.js' 'tests/**/*.js'",
+    "migrate": "node-pg-migrate",
+    "migrate:up": "node-pg-migrate up",
+    "migrate:down": "node-pg-migrate down"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.3.1",
+    "express-validator": "^7.3.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "node-cache": "^5.1.2",
+    "pg": "^8.20.0",
+    "pino": "^9.0.0",
+    "pino-pretty": "^13.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "globals": "^17.4.0",
+    "jest": "^30.3.0",
+    "node-pg-migrate": "^7.0.0",
+    "prettier": "^3.5.0",
+    "supertest": "^7.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
