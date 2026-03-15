@@ -35,7 +35,18 @@ app.get('/api/health', (_req, res) => {
 
 // ── API routes ────────────────────────────────────────
 const authRoutes = require('./routes/auth');
+const repoRoutes = require('./routes/repos');
+const { authenticate } = require('./middleware/auth');
+const cache = require('./utils/cache');
+
 app.use('/api/auth', authRoutes);
+app.use('/api/repos', repoRoutes);
+
+// ── Cache management ─────────────────────────────────
+app.post('/api/cache/clear', authenticate, (_req, res) => {
+  const stats = cache.clear();
+  res.json({ message: 'Cache cleared', stats });
+});
 
 // ── 404 handler for unmatched routes ───────────────────
 app.use((_req, _res, next) => {
