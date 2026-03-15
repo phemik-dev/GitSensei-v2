@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- Phase 3: Quality Assessment Engine (core product feature)
+- 30-point automated quality assessment with content-level analysis across 7 categories
+- Quality check definitions: foundation, documentation, code health, testing, security, CI/CD, community
+- Check runner modules split by category (checks/ subdirectory) for maintainability
+- Quality Analyzer orchestrator: fetches repo data, runs all checks, calculates weighted score
+- Belt grading system: White (0-19%), Yellow (20-39%), Green (40-59%), Brown (60-79%), Black (80-100%)
+- Coach Plan Generator: prioritized improvement plan with quick wins, high impact items, training path
+- Repo DNA Builder: detects project type, frameworks, architecture, language breakdown
+- Assessment Service: run assessments, store results, retrieve history
+- Quality routes: POST /api/repos/:id/assess, GET /api/repos/:id/quality, GET /api/repos/:id/coach, GET /api/quality/belts
+- Database migration: assessments and quality_checks tables with indexes
+- Content-level analysis: README quality scoring, linter rule verification, test assertion detection, secret scanning
+- Secret detection: scans filenames and file content for API keys, tokens, private keys, AWS credentials
+- Conventional commit recognition in commit quality checks
+- Unit tests: quality check definitions, all check runner categories, coach plan generation, score calculation, repo DNA
+- Integration tests: quality routes (belts, assessment, coach plan, history)
 - GitHub integration: repository sync from GitHub API with pagination
 - GitHubService: full GitHub API client with in-memory caching (5-min TTL)
 - Cache utility: node-cache wrapper with pattern invalidation and stats

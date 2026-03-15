@@ -46,11 +46,14 @@ app.get('/api/health', (_req, res) => {
 // ── API routes ────────────────────────────────────────
 const authRoutes = require('./routes/auth');
 const repoRoutes = require('./routes/repos');
+const qualityRoutes = require('./routes/quality');
 const { authenticate } = require('./middleware/auth');
 const cache = require('./utils/cache');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/repos', repoRoutes);
+app.use('/api/quality', qualityRoutes);
+app.use('/api', qualityRoutes);
 
 // ── Cache management ─────────────────────────────────
 app.post('/api/cache/clear', authenticate, (_req, res) => {
