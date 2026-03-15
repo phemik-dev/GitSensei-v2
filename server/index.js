@@ -33,6 +33,10 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+// ── API routes ────────────────────────────────────────
+const authRoutes = require('./routes/auth');
+app.use('/api/auth', authRoutes);
+
 // ── 404 handler for unmatched routes ───────────────────
 app.use((_req, _res, next) => {
   next(new NotFoundError('Route'));
