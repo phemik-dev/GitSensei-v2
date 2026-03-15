@@ -12,7 +12,7 @@ const app = require('../server/index');
  * Use this for integration tests instead of importing supertest + app separately.
  */
 function createAgent() {
-  return request(app);
+  return request.agent(app);
 }
 
 /**
@@ -28,4 +28,17 @@ function expectErrorResponse(body, statusCode, messagePattern) {
   }
 }
 
-module.exports = { createAgent, expectErrorResponse };
+/**
+ * Fetch a CSRF token from the server.
+ * The agent carries cookies automatically so the csrf-token cookie
+ * will be sent on subsequent requests.
+ */
+async function getCsrfToken(agent) {
+  const res = await agent.get('/api/auth/csrf-token');
+  return {
+    token: res.body.csrfToken,
+    cookie: res.headers['set-cookie'],
+  };
+}
+
+module.exports = { createAgent, expectErrorResponse, getCsrfToken };

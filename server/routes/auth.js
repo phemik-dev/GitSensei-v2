@@ -4,6 +4,7 @@ const authService = require('../services/authService');
 const { authenticate } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const config = require('../config');
+const { generateCsrfToken } = require('../middleware/csrf');
 
 const router = Router();
 
@@ -84,6 +85,18 @@ router.put(
     res.json({ user });
   },
 );
+
+// ── GET /api/auth/csrf-token ─────────────────────────────
+router.get('/csrf-token', (_req, res) => {
+  const token = generateCsrfToken();
+  res.cookie('csrf-token', token, {
+    httpOnly: false, // Client JS needs to read this
+    secure: config.cookie.secure,
+    sameSite: 'lax',
+    maxAge: 24 * 60 * 60 * 1000,
+  });
+  res.json({ csrfToken: token });
+});
 
 // ── POST /api/auth/github/connect ───────────────────────
 router.post(

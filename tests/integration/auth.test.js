@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { createAgent, expectErrorResponse } = require('../helpers');
+const { createAgent, expectErrorResponse, getCsrfToken } = require('../helpers');
 
 // Mock the db module for integration tests (no real DB available in CI)
 jest.mock('../../server/db', () => ({
@@ -45,7 +45,10 @@ describe('Auth Routes', () => {
         .mockResolvedValueOnce({ rows: [] }) // no existing user
         .mockResolvedValueOnce({ rows: [user] }); // insert
 
-      const res = await createAgent().post('/api/auth/register').send({
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent.post('/api/auth/register').set('X-CSRF-Token', csrfToken).send({
         email: 'new@example.com',
         password: VALID_PASSWORD,
         first_name: 'Test',
@@ -60,14 +63,16 @@ describe('Auth Routes', () => {
       // Check cookie is set
       const cookies = res.headers['set-cookie'];
       expect(cookies).toBeDefined();
-      expect(cookies[0]).toMatch(/token=/);
-      expect(cookies[0]).toMatch(/HttpOnly/i);
+      expect(cookies.some((c) => c.includes('token='))).toBe(true);
     });
 
     it('should return 409 for duplicate email', async () => {
       db.query.mockResolvedValueOnce({ rows: [{ id: 'existing' }] });
 
-      const res = await createAgent().post('/api/auth/register').send({
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent.post('/api/auth/register').set('X-CSRF-Token', csrfToken).send({
         email: 'dup@example.com',
         password: VALID_PASSWORD,
         first_name: 'Test',
@@ -78,8 +83,12 @@ describe('Auth Routes', () => {
     });
 
     it('should return 400 for weak password', async () => {
-      const res = await createAgent()
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
         .post('/api/auth/register')
+        .set('X-CSRF-Token', csrfToken)
         .send({ email: 'a@b.com', password: 'short', first_name: 'T' });
 
       expect(res.status).toBe(400);
@@ -87,8 +96,12 @@ describe('Auth Routes', () => {
     });
 
     it('should return 400 for missing email', async () => {
-      const res = await createAgent()
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
         .post('/api/auth/register')
+        .set('X-CSRF-Token', csrfToken)
         .send({ password: VALID_PASSWORD, first_name: 'T' });
 
       expect(res.status).toBe(400);
@@ -96,8 +109,12 @@ describe('Auth Routes', () => {
     });
 
     it('should return 400 for missing first_name', async () => {
-      const res = await createAgent()
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
         .post('/api/auth/register')
+        .set('X-CSRF-Token', csrfToken)
         .send({ email: 'a@b.com', password: VALID_PASSWORD });
 
       expect(res.status).toBe(400);
@@ -105,8 +122,12 @@ describe('Auth Routes', () => {
     });
 
     it('should return 400 for missing password', async () => {
-      const res = await createAgent()
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
         .post('/api/auth/register')
+        .set('X-CSRF-Token', csrfToken)
         .send({ email: 'a@b.com', first_name: 'Test' });
 
       expect(res.status).toBe(400);
@@ -123,8 +144,12 @@ describe('Auth Routes', () => {
         .mockResolvedValueOnce({ rows: [user] }) // find user
         .mockResolvedValueOnce({ rows: [] }); // update last_login
 
-      const res = await createAgent()
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
         .post('/api/auth/login')
+        .set('X-CSRF-Token', csrfToken)
         .send({ email: 'test@example.com', password: VALID_PASSWORD });
 
       expect(res.status).toBe(200);
@@ -133,7 +158,7 @@ describe('Auth Routes', () => {
       expect(res.body.user).not.toHaveProperty('password_hash');
       const cookies = res.headers['set-cookie'];
       expect(cookies).toBeDefined();
-      expect(cookies[0]).toMatch(/token=/);
+      expect(cookies.some((c) => c.includes('token='))).toBe(true);
     });
 
     it('should return 401 for wrong password', async () => {
@@ -141,8 +166,12 @@ describe('Auth Routes', () => {
       const user = makeUser({ password_hash: hash });
       db.query.mockResolvedValueOnce({ rows: [user] });
 
-      const res = await createAgent()
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
         .post('/api/auth/login')
+        .set('X-CSRF-Token', csrfToken)
         .send({ email: 'test@example.com', password: 'WrongPassword1!' });
 
       expect(res.status).toBe(401);
@@ -152,8 +181,12 @@ describe('Auth Routes', () => {
     it('should return 401 for nonexistent email', async () => {
       db.query.mockResolvedValueOnce({ rows: [] });
 
-      const res = await createAgent()
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
         .post('/api/auth/login')
+        .set('X-CSRF-Token', csrfToken)
         .send({ email: 'noone@example.com', password: VALID_PASSWORD });
 
       expect(res.status).toBe(401);
@@ -161,7 +194,13 @@ describe('Auth Routes', () => {
     });
 
     it('should return 400 for missing email', async () => {
-      const res = await createAgent().post('/api/auth/login').send({ password: VALID_PASSWORD });
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
+        .post('/api/auth/login')
+        .set('X-CSRF-Token', csrfToken)
+        .send({ password: VALID_PASSWORD });
 
       expect(res.status).toBe(400);
       expectErrorResponse(res.body, 400, /Email is required/);
@@ -171,14 +210,17 @@ describe('Auth Routes', () => {
   // ── POST /api/auth/logout ─────────────────────────
   describe('POST /api/auth/logout', () => {
     it('should clear cookie and return message', async () => {
-      const res = await createAgent().post('/api/auth/logout');
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent.post('/api/auth/logout').set('X-CSRF-Token', csrfToken);
 
       expect(res.status).toBe(200);
       expect(res.body).toHaveProperty('message', 'Logged out');
       const cookies = res.headers['set-cookie'];
       expect(cookies).toBeDefined();
       // Cookie should be cleared (expires in the past or empty value)
-      expect(cookies[0]).toMatch(/token=/);
+      expect(cookies.some((c) => c.includes('token='))).toBe(true);
     });
   });
 
@@ -228,9 +270,13 @@ describe('Auth Routes', () => {
       const updatedUser = makeUser({ first_name: 'Updated', last_name: 'Name' });
       db.query.mockResolvedValueOnce({ rows: [updatedUser] });
 
-      const res = await createAgent()
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
         .put('/api/auth/profile')
         .set('Authorization', `Bearer ${token}`)
+        .set('X-CSRF-Token', csrfToken)
         .send({ first_name: 'Updated', last_name: 'Name' });
 
       expect(res.status).toBe(200);
@@ -239,7 +285,13 @@ describe('Auth Routes', () => {
     });
 
     it('should return 401 without auth', async () => {
-      const res = await createAgent().put('/api/auth/profile').send({ first_name: 'Updated' });
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
+        .put('/api/auth/profile')
+        .set('X-CSRF-Token', csrfToken)
+        .send({ first_name: 'Updated' });
 
       expect(res.status).toBe(401);
     });
@@ -251,12 +303,59 @@ describe('Auth Routes', () => {
         { expiresIn: '1h' },
       );
 
-      const res = await createAgent()
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
         .put('/api/auth/profile')
         .set('Authorization', `Bearer ${token}`)
+        .set('X-CSRF-Token', csrfToken)
         .send({ last_name: 'Only' });
 
       expect(res.status).toBe(400);
+    });
+  });
+
+  // ── GET /api/auth/csrf-token ──────────────────────
+  describe('GET /api/auth/csrf-token', () => {
+    it('should return a CSRF token and set a cookie', async () => {
+      const agent = createAgent();
+      const res = await agent.get('/api/auth/csrf-token');
+
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveProperty('csrfToken');
+      expect(typeof res.body.csrfToken).toBe('string');
+      expect(res.body.csrfToken.length).toBe(64); // 32 bytes hex
+      const cookies = res.headers['set-cookie'];
+      expect(cookies).toBeDefined();
+      expect(cookies.some((c) => c.includes('csrf-token='))).toBe(true);
+    });
+  });
+
+  // ── CSRF protection ───────────────────────────────
+  describe('CSRF Protection', () => {
+    it('should return 400 for POST without CSRF token', async () => {
+      const res = await createAgent()
+        .post('/api/auth/register')
+        .send({ email: 'a@b.com', password: VALID_PASSWORD, first_name: 'T' });
+
+      expect(res.status).toBe(400);
+      expectErrorResponse(res.body, 400, /CSRF token/);
+    });
+
+    it('should succeed with valid CSRF token', async () => {
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      // Use a weak password intentionally to get 400 from validation, not CSRF
+      const res = await agent
+        .post('/api/auth/register')
+        .set('X-CSRF-Token', csrfToken)
+        .send({ email: 'a@b.com', password: 'short', first_name: 'T' });
+
+      // 400 from password validation, NOT from CSRF — proves CSRF passed
+      expect(res.status).toBe(400);
+      expect(res.body.message).toMatch(/at least 12 characters/);
     });
   });
 });

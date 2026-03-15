@@ -167,6 +167,14 @@ async function connectGitHub(userId, token) {
 }
 
 /**
+ * Retrieve the GitHub token for a user by user ID.
+ */
+async function getGithubTokenForUser(userId) {
+  const result = await db.query('SELECT github_token FROM users WHERE id = $1', [userId]);
+  return result.rows[0]?.github_token || null;
+}
+
+/**
  * Generate a JWT token for a user.
  */
 function generateToken(user) {
@@ -208,6 +216,7 @@ module.exports = {
   createFromGitHub,
   linkGitHub,
   connectGitHub,
+  getGithubTokenForUser,
   generateToken,
   verifyToken,
   updateProfile,

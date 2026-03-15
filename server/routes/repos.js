@@ -1,14 +1,18 @@
 const { Router } = require('express');
+const { param } = require('express-validator');
 const repoService = require('../services/repoService');
+const authService = require('../services/authService');
 const { authenticate } = require('../middleware/auth');
-const db = require('../db');
+const validate = require('../middleware/validate');
 
 const router = Router();
 
+// UUID validation for :id param
+const validateId = [param('id').isUUID().withMessage('Invalid repository ID format'), validate];
+
 // ── POST /api/repos/sync ────────────────────────────────
 router.post('/sync', authenticate, async (req, res) => {
-  const result = await db.query('SELECT github_token FROM users WHERE id = $1', [req.user.id]);
-  const githubToken = result.rows[0]?.github_token;
+  const githubToken = await authService.getGithubTokenForUser(req.user.id);
   const syncResult = await repoService.syncFromGitHub(req.user.id, githubToken);
   res.json({ message: 'Repositories synced', ...syncResult });
 });
@@ -21,13 +25,13 @@ router.get('/', authenticate, async (req, res) => {
 });
 
 // ── GET /api/repos/:id ──────────────────────────────────
-router.get('/:id', authenticate, async (req, res) => {
+router.get('/:id', authenticate, validateId, async (req, res) => {
   const repo = await repoService.getById(req.params.id);
   res.json({ repo });
 });
 
 // ── DELETE /api/repos/:id ───────────────────────────────
-router.delete('/:id', authenticate, async (req, res) => {
+router.delete('/:id', authenticate, validateId, async (req, res) => {
   await repoService.deleteById(req.params.id);
   res.json({ message: 'Repository deleted' });
 });

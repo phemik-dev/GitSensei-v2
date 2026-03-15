@@ -33,18 +33,19 @@ GitSensei implements the following security controls:
 ### Authentication and Authorization
 - Passwords hashed with bcrypt (12+ salt rounds)
 - JWT-based sessions stored in httpOnly cookies
-- Refresh token rotation
-- Failed login rate limiting (5 attempts per 15 minutes)
+- Auth endpoint rate limiting (20 attempts per 15 minutes)
 
 ### Input Validation
 - All API inputs validated with express-validator
+- Repository ID parameters validated as UUID format
 - Parameterized database queries (no string concatenation in SQL)
 
 ### Transport Security
 - Helmet middleware for secure HTTP headers
 - CORS configured with explicit allowed origins
-- CSRF protection on all mutation endpoints (POST, PUT, DELETE)
+- CSRF protection via double-submit cookie pattern on all mutation endpoints (POST, PUT, DELETE)
 - Secure cookies in production (SameSite, Secure flags)
+- General API rate limiting (500 requests per 15 minutes)
 
 ### Dependency Management
 - Automated dependency vulnerability scanning via Dependabot

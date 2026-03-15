@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { createAgent, expectErrorResponse } = require('../helpers');
+const { createAgent, expectErrorResponse, getCsrfToken } = require('../helpers');
 
 // Mock the db module
 jest.mock('../../server/db', () => ({
@@ -58,7 +58,7 @@ function mockGitHubResponse(statusCode, body) {
 
 function makeRepo(overrides = {}) {
   return {
-    id: 'repo-uuid-1',
+    id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
     github_full_name: 'owner/test-repo',
     name: 'test-repo',
     owner: 'owner',
@@ -83,6 +83,9 @@ function makeRepo(overrides = {}) {
     ...overrides,
   };
 }
+
+const VALID_UUID = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
+const VALID_UUID_2 = 'b2c3d4e5-f6a7-8901-bcde-f12345678901';
 
 describe('Repo Routes', () => {
   beforeEach(() => {
@@ -112,16 +115,20 @@ describe('Repo Routes', () => {
         },
       ];
 
-      // First query: get github_token from users
+      // First query: get github_token from users (via authService)
       db.query.mockResolvedValueOnce({ rows: [{ github_token: 'ghp_test' }] });
       // GitHub API returns repos
       mockGitHubResponse(200, ghRepos);
       // Upsert query for each repo
       db.query.mockResolvedValueOnce({ rows: [] });
 
-      const res = await createAgent()
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
         .post('/api/repos/sync')
-        .set('Authorization', `Bearer ${token}`);
+        .set('Authorization', `Bearer ${token}`)
+        .set('X-CSRF-Token', csrfToken);
 
       expect(res.status).toBe(200);
       expect(res.body).toHaveProperty('message', 'Repositories synced');
@@ -133,16 +140,24 @@ describe('Repo Routes', () => {
       const token = makeToken();
       db.query.mockResolvedValueOnce({ rows: [{ github_token: null }] });
 
-      const res = await createAgent()
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
         .post('/api/repos/sync')
-        .set('Authorization', `Bearer ${token}`);
+        .set('Authorization', `Bearer ${token}`)
+        .set('X-CSRF-Token', csrfToken);
 
       expect(res.status).toBe(401);
       expectErrorResponse(res.body, 401, /GitHub token is required/);
     });
 
     it('should return 401 for unauthenticated request', async () => {
-      const res = await createAgent().post('/api/repos/sync');
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent.post('/api/repos/sync').set('X-CSRF-Token', csrfToken);
+
       expect(res.status).toBe(401);
     });
   });
@@ -151,7 +166,7 @@ describe('Repo Routes', () => {
   describe('GET /api/repos', () => {
     it('should list all repos', async () => {
       const token = makeToken();
-      const repos = [makeRepo(), makeRepo({ id: 'repo-uuid-2', name: 'repo2' })];
+      const repos = [makeRepo(), makeRepo({ id: VALID_UUID_2, name: 'repo2' })];
       db.query.mockResolvedValueOnce({ rows: repos });
 
       const res = await createAgent().get('/api/repos').set('Authorization', `Bearer ${token}`);
@@ -212,12 +227,12 @@ describe('Repo Routes', () => {
       db.query.mockResolvedValueOnce({ rows: [repo] });
 
       const res = await createAgent()
-        .get('/api/repos/repo-uuid-1')
+        .get(`/api/repos/${VALID_UUID}`)
         .set('Authorization', `Bearer ${token}`);
 
       expect(res.status).toBe(200);
       expect(res.body).toHaveProperty('repo');
-      expect(res.body.repo).toHaveProperty('id', 'repo-uuid-1');
+      expect(res.body.repo).toHaveProperty('id', VALID_UUID);
     });
 
     it('should return 404 for nonexistent repo', async () => {
@@ -225,15 +240,26 @@ describe('Repo Routes', () => {
       db.query.mockResolvedValueOnce({ rows: [] });
 
       const res = await createAgent()
-        .get('/api/repos/nonexistent-id')
+        .get(`/api/repos/${VALID_UUID}`)
         .set('Authorization', `Bearer ${token}`);
 
       expect(res.status).toBe(404);
       expectErrorResponse(res.body, 404, /Repository not found/);
     });
 
+    it('should return 400 for invalid UUID format', async () => {
+      const token = makeToken();
+
+      const res = await createAgent()
+        .get('/api/repos/not-a-uuid')
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(res.status).toBe(400);
+      expectErrorResponse(res.body, 400, /Invalid repository ID format/);
+    });
+
     it('should return 401 for unauthenticated request', async () => {
-      const res = await createAgent().get('/api/repos/repo-uuid-1');
+      const res = await createAgent().get(`/api/repos/${VALID_UUID}`);
       expect(res.status).toBe(401);
     });
   });
@@ -242,11 +268,15 @@ describe('Repo Routes', () => {
   describe('DELETE /api/repos/:id', () => {
     it('should delete a repo and return success', async () => {
       const token = makeToken();
-      db.query.mockResolvedValueOnce({ rows: [{ id: 'repo-uuid-1' }] });
+      db.query.mockResolvedValueOnce({ rows: [{ id: VALID_UUID }] });
 
-      const res = await createAgent()
-        .delete('/api/repos/repo-uuid-1')
-        .set('Authorization', `Bearer ${token}`);
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
+        .delete(`/api/repos/${VALID_UUID}`)
+        .set('Authorization', `Bearer ${token}`)
+        .set('X-CSRF-Token', csrfToken);
 
       expect(res.status).toBe(200);
       expect(res.body).toHaveProperty('message', 'Repository deleted');
@@ -256,16 +286,39 @@ describe('Repo Routes', () => {
       const token = makeToken();
       db.query.mockResolvedValueOnce({ rows: [] });
 
-      const res = await createAgent()
-        .delete('/api/repos/nonexistent-id')
-        .set('Authorization', `Bearer ${token}`);
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
+        .delete(`/api/repos/${VALID_UUID}`)
+        .set('Authorization', `Bearer ${token}`)
+        .set('X-CSRF-Token', csrfToken);
 
       expect(res.status).toBe(404);
       expectErrorResponse(res.body, 404, /Repository not found/);
     });
 
+    it('should return 400 for invalid UUID format', async () => {
+      const token = makeToken();
+
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
+        .delete('/api/repos/not-a-uuid')
+        .set('Authorization', `Bearer ${token}`)
+        .set('X-CSRF-Token', csrfToken);
+
+      expect(res.status).toBe(400);
+      expectErrorResponse(res.body, 400, /Invalid repository ID format/);
+    });
+
     it('should return 401 for unauthenticated request', async () => {
-      const res = await createAgent().delete('/api/repos/repo-uuid-1');
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent.delete(`/api/repos/${VALID_UUID}`).set('X-CSRF-Token', csrfToken);
+
       expect(res.status).toBe(401);
     });
   });
@@ -275,9 +328,13 @@ describe('Repo Routes', () => {
     it('should clear the cache and return stats', async () => {
       const token = makeToken();
 
-      const res = await createAgent()
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent
         .post('/api/cache/clear')
-        .set('Authorization', `Bearer ${token}`);
+        .set('Authorization', `Bearer ${token}`)
+        .set('X-CSRF-Token', csrfToken);
 
       expect(res.status).toBe(200);
       expect(res.body).toHaveProperty('message', 'Cache cleared');
@@ -285,8 +342,23 @@ describe('Repo Routes', () => {
     });
 
     it('should return 401 for unauthenticated request', async () => {
-      const res = await createAgent().post('/api/cache/clear');
+      const agent = createAgent();
+      const { token: csrfToken } = await getCsrfToken(agent);
+
+      const res = await agent.post('/api/cache/clear').set('X-CSRF-Token', csrfToken);
+
       expect(res.status).toBe(401);
+    });
+  });
+
+  // ── Rate limiting headers ─────────────────────────────
+  describe('Rate limiting', () => {
+    it('should include rate limit headers in API responses', async () => {
+      const res = await createAgent().get('/api/health');
+
+      expect(res.status).toBe(200);
+      expect(res.headers).toHaveProperty('ratelimit-limit');
+      expect(res.headers['ratelimit-limit']).toBe('500');
     });
   });
 });

@@ -1,8 +1,9 @@
 const NodeCache = require('node-cache');
+const config = require('../config');
 const logger = require('./logger');
 
-// Default TTL: 5 minutes (300 seconds)
-const cache = new NodeCache({ stdTTL: 300, checkperiod: 60 });
+// Convert config.cacheDefaultTtl from milliseconds to seconds for NodeCache
+const cache = new NodeCache({ stdTTL: config.cacheDefaultTtl / 1000, checkperiod: 60 });
 
 module.exports = {
   get(key) {
