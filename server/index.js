@@ -99,8 +99,8 @@ app.post('/api/cache/clear', authenticate, (_req, res) => {
 // ── Frontend static files ────────────────────────────────
 app.use('/app', express.static(path.join(__dirname, '..', 'client')));
 
-// SPA fallback — serve index.html for all /app/* routes
-app.get('/app/*', (_req, res) => {
+// SPA fallback — serve index.html for all /app sub-routes
+app.get('/app/{*splat}', (_req, res) => {
   res.sendFile(path.join(__dirname, '..', 'client', 'index.html'));
 });
 
