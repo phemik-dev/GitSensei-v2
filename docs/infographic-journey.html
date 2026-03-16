@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The GitSensei Journey: From 37% to 91%</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0d1117;
+    --bg-card: #161b22;
+    --bg-card-alt: #1c2230;
+    --gold: #f5b301;
+    --green: #2ea043;
+    --red: #e63946;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --border: #30363d;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.03em; }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    padding: 80px 0 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -120px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(245,179,1,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header h1 {
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .header h1 .highlight-red { color: var(--red); }
+  .header h1 .highlight-green { color: var(--green); }
+  .header .subtitle {
+    font-family: 'Inter', sans-serif;
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--text-muted);
+    text-transform: none;
+    letter-spacing: 0;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .divider {
+    width: 80px; height: 4px;
+    background: var(--gold);
+    margin: 48px auto;
+    border-radius: 2px;
+  }
+
+  /* ── Section ── */
+  .section { padding: 48px 0; }
+  .section-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-label.red { color: var(--red); }
+  .section-label.gold { color: var(--gold); }
+  .section-label.green { color: var(--green); }
+  .section-title {
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 36px;
+  }
+
+  /* ── Failure Cards ── */
+  .failure-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+  .failure-card {
+    background: var(--bg-card);
+    border: 1px solid var(--red);
+    border-radius: 12px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .failure-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--red);
+  }
+  .failure-card h3 {
+    font-size: 22px;
+    color: var(--red);
+    margin-bottom: 20px;
+  }
+  .failure-card .score {
+    font-family: 'Oswald', sans-serif;
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--red);
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+  .failure-card .score span { font-size: 24px; color: var(--text-muted); }
+  .failure-card ul {
+    list-style: none;
+    padding: 0;
+  }
+  .failure-card ul li {
+    padding: 6px 0;
+    font-size: 15px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .failure-card ul li::before {
+    content: '\2717';
+    color: var(--red);
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .center-quote {
+    text-align: center;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--text-muted);
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 0 0;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Timeline ── */
+  .timeline {
+    position: relative;
+    padding-left: 48px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px; top: 8px; bottom: 8px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--gold), rgba(245,179,1,0.2));
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 32px;
+  }
+  .timeline-item:last-child { margin-bottom: 0; }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -40px; top: 6px;
+    width: 14px; height: 14px;
+    background: var(--bg);
+    border: 3px solid var(--gold);
+    border-radius: 50%;
+    z-index: 1;
+  }
+  .timeline-item .number {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .timeline-item blockquote {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .timeline-item blockquote::before { content: '\201C'; color: var(--gold); margin-right: 2px; }
+  .timeline-item blockquote::after { content: '\201D'; color: var(--gold); margin-left: 2px; }
+  .timeline-item .context {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  /* ── Staircase ── */
+  .staircase {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .stair {
+    display: flex;
+    align-items: stretch;
+    min-height: 80px;
+  }
+  .stair-bar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    writing-mode: horizontal-tb;
+    padding: 0 16px;
+    border-radius: 8px 0 0 8px;
+    min-width: 120px;
+    text-align: center;
+  }
+  .stair-bar.green { background: var(--green); }
+  .stair-bar.gold { background: var(--gold); color: var(--bg); }
+  .stair-bar.red-accent { background: var(--red); }
+  .stair-content {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .stair-content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .stair-content p {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .stair-content .badge {
+    flex-shrink: 0;
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .badge-green { background: rgba(46,160,67,0.15); color: var(--green); border: 1px solid rgba(46,160,67,0.3); }
+  .badge-gold { background: rgba(245,179,1,0.15); color: var(--gold); border: 1px solid rgba(245,179,1,0.3); }
+  .badge-red { background: rgba(230,57,70,0.15); color: var(--red); border: 1px solid rgba(230,57,70,0.3); }
+  .stair + .stair { margin-top: 4px; }
+  .stair:nth-child(1) .stair-content { margin-left: 0; }
+  .stair:nth-child(2) .stair-content { margin-left: 0; }
+  .stair:nth-child(3) .stair-content { margin-left: 0; }
+
+  /* progressive indent */
+  .stair:nth-child(1) { padding-left: 0; }
+  .stair:nth-child(2) { padding-left: 40px; }
+  .stair:nth-child(3) { padding-left: 80px; }
+  .stair:nth-child(4) { padding-left: 120px; }
+  .stair:nth-child(5) { padding-left: 160px; }
+  .stair:nth-child(6) { padding-left: 200px; }
+  .stair:nth-child(7) { padding-left: 240px; }
+  .stair:nth-child(8) { padding-left: 280px; }
+
+  /* ── Stats Grid ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 24px;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--gold); }
+  .stat-card .stat-value {
+    font-family: 'Oswald', sans-serif;
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-card .stat-value.gold { color: var(--gold); }
+  .stat-card .stat-value.green { color: var(--green); }
+  .stat-card .stat-label {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* ── Three Rings ── */
+  .rings-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 64px;
+    padding: 32px 0;
+  }
+  .rings-visual {
+    position: relative;
+    width: 360px;
+    height: 360px;
+    flex-shrink: 0;
+  }
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-outer {
+    width: 360px; height: 360px;
+    top: 0; left: 0;
+    border: 3px solid var(--red);
+    background: rgba(230,57,70,0.04);
+  }
+  .ring-middle {
+    width: 248px; height: 248px;
+    top: 56px; left: 56px;
+    border: 3px solid var(--gold);
+    background: rgba(245,179,1,0.04);
+  }
+  .ring-inner {
+    width: 140px; height: 140px;
+    top: 110px; left: 110px;
+    border: 3px solid var(--green);
+    background: rgba(46,160,67,0.06);
+  }
+  .ring-label {
+    position: absolute;
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-align: center;
+    width: 120px;
+  }
+  .ring-label-outer { bottom: 20px; left: 50%; transform: translateX(-50%); color: var(--red); }
+  .ring-label-middle { bottom: 14px; left: 50%; transform: translateX(-50%); color: var(--gold); }
+  .ring-label-inner { color: var(--green); font-size: 11px; line-height: 1.3; }
+  .rings-legend {
+    flex: 1;
+    min-width: 0;
+  }
+  .rings-legend .legend-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .rings-legend .legend-item:last-child { border-bottom: none; }
+  .legend-item .legend-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-right: 10px;
+    position: relative;
+    top: -1px;
+  }
+  .legend-item h4 {
+    font-size: 16px;
+    display: inline;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .legend-item p {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    padding-left: 20px;
+  }
+  .rings-caption {
+    text-align: center;
+    max-width: 760px;
+    margin: 24px auto 0;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--text-muted);
+    border: 1px dashed var(--border);
+    padding: 16px 24px;
+    border-radius: 8px;
+    background: var(--bg-card);
+  }
+
+  /* ── Lesson Cards ── */
+  .lessons-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .lessons-grid .lesson-card:last-child {
+    grid-column: 1 / -1;
+  }
+  .lesson-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    position: relative;
+  }
+  .lesson-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 24px; right: 24px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    border-radius: 0 0 2px 2px;
+  }
+  .lesson-card .lesson-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 48px;
+    font-weight: 700;
+    color: rgba(245,179,1,0.12);
+    position: absolute;
+    top: 12px;
+    right: 20px;
+    line-height: 1;
+  }
+  .lesson-card h4 {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--gold);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .lesson-card p {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 60px 0 48px;
+    border-top: 1px solid var(--border);
+    margin-top: 48px;
+  }
+  .footer .brand {
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .footer .meta {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+  .footer .tagline {
+    font-size: 15px;
+    font-style: italic;
+    color: var(--gold);
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════ HEADER ════════════════════════════ -->
+<header class="header">
+  <div class="container">
+    <h1>The GitSensei Journey:<br>From <span class="highlight-red">37%</span> to <span class="highlight-green">91%</span></h1>
+    <p class="subtitle">How two failed prototypes became an enterprise-grade quality platform</p>
+  </div>
+</header>
+
+<div class="container">
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════ SECTION 1: STARTING POINT ════════════════════════════ -->
+<section class="section">
+  <p class="section-label red">Section 1</p>
+  <h2 class="section-title">The Starting Point</h2>
+
+  <div class="failure-grid">
+    <div class="failure-card">
+      <h3>Git Sensei <span style="font-weight:400;font-size:14px;color:var(--text-muted)">(PHP)</span></h3>
+      <div class="score">41% <span>belt score</span></div>
+      <ul>
+        <li>0 tests</li>
+        <li>0 CI pipeline</li>
+        <li>4 files over 1,000 lines</li>
+      </ul>
+    </div>
+    <div class="failure-card">
+      <h3>CodeyBee <span style="font-weight:400;font-size:14px;color:var(--text-muted)">(Node.js)</span></h3>
+      <div class="score">37% <span>belt score</span></div>
+      <ul>
+        <li>0 tests</li>
+        <li>Fake security claims</li>
+        <li>4,121-line monolith</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="center-quote">Both tools built to measure code quality failed their own quality assessments.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════ SECTION 2: TURNING POINTS ════════════════════════════ -->
+<section class="section">
+  <p class="section-label gold">Section 2</p>
+  <h2 class="section-title">The Turning Points</h2>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="number">01</div>
+      <blockquote>We do not value speed over process and security</blockquote>
+      <p class="context">User feedback that changed everything</p>
+    </div>
+    <div class="timeline-item">
+      <div class="number">02</div>
+      <blockquote>AI defaults to features over foundations</blockquote>
+      <p class="context">The core insight</p>
+    </div>
+    <div class="timeline-item">
+      <div class="number">03</div>
+      <blockquote>Belt score is necessary but not sufficient</blockquote>
+      <p class="context">Discovering Layer 3</p>
+    </div>
+    <div class="timeline-item">
+      <div class="number">04</div>
+      <blockquote>CSRF claimed but not implemented</blockquote>
+      <p class="context">Catching our own false claims</p>
+    </div>
+    <div class="timeline-item">
+      <div class="number">05</div>
+      <blockquote>No false documentation</blockquote>
+      <p class="context">The rule that followed</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════ SECTION 3: THE BUILD ════════════════════════════ -->
+<section class="section">
+  <p class="section-label green">Section 3</p>
+  <h2 class="section-title">The Build</h2>
+
+  <div class="staircase">
+    <div class="stair">
+      <div class="stair-bar green">Phase 0</div>
+      <div class="stair-content">
+        <div>
+          <h4>Foundation</h4>
+          <p>95.6% belt score, 31 tests, ZERO features</p>
+        </div>
+        <span class="badge badge-green">31 Tests</span>
+      </div>
+    </div>
+    <div class="stair">
+      <div class="stair-bar green">Phase 1</div>
+      <div class="stair-content">
+        <div>
+          <h4>Auth</h4>
+          <p>70 tests, service layer from day one</p>
+        </div>
+        <span class="badge badge-green">70 Tests</span>
+      </div>
+    </div>
+    <div class="stair">
+      <div class="stair-bar green">Phase 2</div>
+      <div class="stair-content">
+        <div>
+          <h4>GitHub Integration</h4>
+          <p>111 tests, caching by design</p>
+        </div>
+        <span class="badge badge-green">111 Tests</span>
+      </div>
+    </div>
+    <div class="stair">
+      <div class="stair-bar red-accent">Audit #1</div>
+      <div class="stair-content">
+        <div>
+          <h4>Caught Fake CSRF + Rate Limiting</h4>
+          <p>False claims identified and fixed immediately</p>
+        </div>
+        <span class="badge badge-red">Fixed</span>
+      </div>
+    </div>
+    <div class="stair">
+      <div class="stair-bar green">Phase 3</div>
+      <div class="stair-content">
+        <div>
+          <h4>Quality Engine</h4>
+          <p>357 tests, 30 checks split across 7 modules</p>
+        </div>
+        <span class="badge badge-green">357 Tests</span>
+      </div>
+    </div>
+    <div class="stair">
+      <div class="stair-bar red-accent">Audit #2</div>
+      <div class="stair-content">
+        <div>
+          <h4>Caught FK Issues</h4>
+          <p>Foreign key constraint problems identified and fixed</p>
+        </div>
+        <span class="badge badge-red">Fixed</span>
+      </div>
+    </div>
+    <div class="stair">
+      <div class="stair-bar green">Phase 4</div>
+      <div class="stair-content">
+        <div>
+          <h4>Projects</h4>
+          <p>380 tests, activity logging</p>
+        </div>
+        <span class="badge badge-green">380 Tests</span>
+      </div>
+    </div>
+    <div class="stair">
+      <div class="stair-bar gold">Phase 5</div>
+      <div class="stair-content" style="border-color:var(--gold)">
+        <div>
+          <h4>v1.0.0 Shipped</h4>
+          <p>Production release</p>
+        </div>
+        <span class="badge badge-gold">v1.0.0</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════ SECTION 4: BY THE NUMBERS ════════════════════════════ -->
+<section class="section">
+  <p class="section-label gold">Section 4</p>
+  <h2 class="section-title">By The Numbers</h2>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value gold">380</div>
+      <div class="stat-label">Tests</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value green">0</div>
+      <div class="stat-label">Lint Errors</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value gold">35</div>
+      <div class="stat-label">Source Files</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value green">91%</div>
+      <div class="stat-label">Belt Score</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value green">10/10</div>
+      <div class="stat-label">Security Checks</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value gold">27/27</div>
+      <div class="stat-label">Feature Flows Verified</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value green">0</div>
+      <div class="stat-label">Files Over 300 Lines (Source)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value gold">5</div>
+      <div class="stat-label">Planning Documents Before Code</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value gold">3</div>
+      <div class="stat-label">Technical Audits During Build</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════ SECTION 5: THREE-LAYER MODEL ════════════════════════════ -->
+<section class="section">
+  <p class="section-label gold">Section 5</p>
+  <h2 class="section-title">The Three-Layer Quality Model</h2>
+
+  <div class="rings-container">
+    <div class="rings-visual">
+      <div class="ring ring-outer">
+        <span class="ring-label ring-label-outer">Technical Audit<br><span style="font-weight:400;font-size:10px;letter-spacing:0">(Pre-Release)</span></span>
+      </div>
+      <div class="ring ring-middle">
+        <span class="ring-label ring-label-middle">Belt Assessment<br><span style="font-weight:400;font-size:10px;letter-spacing:0">(Per-Milestone)</span></span>
+      </div>
+      <div class="ring ring-inner">
+        <span class="ring-label ring-label-inner">Quality Gate<br><span style="font-weight:400;font-size:10px;letter-spacing:0">(Per-Commit)</span></span>
+      </div>
+    </div>
+
+    <div class="rings-legend">
+      <div class="legend-item">
+        <span class="legend-dot" style="background:var(--green)"></span>
+        <h4>Layer 1: Quality Gate</h4>
+        <p>Per-commit checks -- lint, format, tests. The automated baseline.</p>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:var(--gold)"></span>
+        <h4>Layer 2: Belt Assessment</h4>
+        <p>Per-milestone evaluation -- do quality practices exist? Measures presence.</p>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:var(--red)"></span>
+        <h4>Layer 3: Technical Audit</h4>
+        <p>Pre-release deep review -- does the code actually work? Measures truth.</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="rings-caption">A project can score 92.5% (Black Belt) while having fake security claims. All three layers are necessary. None alone is sufficient.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════ SECTION 6: WHAT WE LEARNED ════════════════════════════ -->
+<section class="section">
+  <p class="section-label gold">Section 6</p>
+  <h2 class="section-title">What We Learned</h2>
+
+  <div class="lessons-grid">
+    <div class="lesson-card">
+      <span class="lesson-num">01</span>
+      <h4>Foundations first, features second</h4>
+      <p>Phase 0 scored higher than both prototypes combined. Infrastructure before functionality.</p>
+    </div>
+    <div class="lesson-card">
+      <span class="lesson-num">02</span>
+      <h4>Never bypass security for convenience</h4>
+      <p>Build the approval UI, don't remove the lock. Shortcuts create vulnerabilities.</p>
+    </div>
+    <div class="lesson-card">
+      <span class="lesson-num">03</span>
+      <h4>Practice metrics are not code correctness</h4>
+      <p>The belt system is Layer 2, not Layer 3. Measurement is not verification.</p>
+    </div>
+    <div class="lesson-card">
+      <span class="lesson-num">04</span>
+      <h4>Document the journey</h4>
+      <p>Lessons not recorded are lessons repeated. The build journal is a deliverable.</p>
+    </div>
+    <div class="lesson-card">
+      <span class="lesson-num">05</span>
+      <h4>The tool must pass its own assessment</h4>
+      <p>Credibility starts with self-honesty. A quality tool with bad quality is a contradiction.</p>
+    </div>
+  </div>
+</section>
+
+</div><!-- /.container -->
+
+<!-- ════════════════════════════ FOOTER ════════════════════════════ -->
+<footer class="footer">
+  <div class="container">
+    <p class="brand">GitSensei v2 -- Built by AI BizHive</p>
+    <p class="meta">v1.0.0 | March 2026</p>
+    <p class="tagline">From prototype to production: the taste is in the pudding.</p>
+  </div>
+</footer>
+
+</body>
+</html>
