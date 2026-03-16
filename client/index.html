@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitSensei v2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x2694;</text></svg>">
+    <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('gs-theme') || 'dark');</script>
+</head>
+<body>
+    <!-- Toast container -->
+    <div class="toast-container" id="toasts"></div>
+
+    <!-- Loading overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Mobile toggle -->
+    <button class="mobile-toggle" id="mobile-toggle">&#9776;</button>
+
+    <!-- App layout -->
+    <div class="app-layout" id="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">&#x2694;</div>
+                <div>
+                    <h1>GitSensei</h1>
+                    <div class="subtitle">v2</div>
+                </div>
+            </div>
+            <div class="sidebar-user" id="sidebar-user">
+                <div class="user-info">
+                    <div class="user-name" id="user-name"></div>
+                    <div class="user-email" id="user-email"></div>
+                </div>
+                <button class="theme-toggle" id="theme-toggle" title="Toggle theme">&#9790;</button>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Navigation</div>
+                <a class="nav-item" data-page="dashboard" href="#/dashboard">
+                    <span class="icon">&#9636;</span> Dashboard
+                </a>
+                <a class="nav-item" data-page="repos" href="#/repos">
+                    <span class="icon">&#128193;</span> Repositories
+                </a>
+                <a class="nav-item" data-page="projects" href="#/projects">
+                    <span class="icon">&#128188;</span> Projects
+                </a>
+                <a class="nav-item" data-page="activity" href="#/activity">
+                    <span class="icon">&#128337;</span> Activity
+                </a>
+                <a class="nav-item" data-page="settings" href="#/settings">
+                    <span class="icon">&#9881;</span> Settings
+                </a>
+                <a class="nav-item nav-logout" id="nav-logout" href="#">
+                    <span class="icon">&#9211;</span> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content" id="main-content">
+        </main>
+    </div>
+
+    <!-- Login page (shown when not authenticated) -->
+    <div class="auth-page" id="auth-page">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <span class="logo-icon">&#x2694;</span>
+                <h1>GitSensei</h1>
+                <p>Enterprise Code Quality Platform</p>
+            </div>
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Sign In</button>
+                <button class="auth-tab" data-tab="register">Register</button>
+            </div>
+
+            <!-- Login form -->
+            <form class="auth-form" id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required placeholder="you@company.com">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required placeholder="Your password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+            </form>
+
+            <!-- Register form -->
+            <form class="auth-form hidden" id="register-form">
+                <div class="form-group">
+                    <label for="reg-first-name">First Name</label>
+                    <input type="text" id="reg-first-name" required placeholder="Jane">
+                </div>
+                <div class="form-group">
+                    <label for="reg-last-name">Last Name</label>
+                    <input type="text" id="reg-last-name" placeholder="Doe">
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" required placeholder="you@company.com">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" required placeholder="Min 12 chars, mixed case, number, special">
+                    <small class="form-hint">12+ characters, upper &amp; lowercase, number, and special character</small>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal backdrop -->
+    <div class="modal-backdrop hidden" id="modal-backdrop">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title"></h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

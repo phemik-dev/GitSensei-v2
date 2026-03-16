@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const helmet = require('helmet');
 const cors = require('cors');
 const compression = require('compression');
@@ -33,6 +34,33 @@ app.use('/api/auth/register', authLimiter);
 const { csrfProtection } = require('./middleware/csrf');
 app.use('/api', csrfProtection);
 
+// ── Landing page ─────────────────────────────────────
+app.get('/', (_req, res) => {
+  res.json({
+    name: 'GitSensei v2',
+    version: process.env.npm_package_version || '1.0.0',
+    description: 'Enterprise code quality platform — assess, coach, improve',
+    documentation: {
+      health: '/api/health',
+      belts: '/api/quality/belts',
+      register: 'POST /api/auth/register',
+      login: 'POST /api/auth/login',
+      sync_repos: 'POST /api/repos/sync',
+      assess: 'POST /api/repos/:id/assess',
+      quality: 'GET /api/repos/:id/quality',
+      coach: 'GET /api/repos/:id/coach',
+      dashboard: 'GET /api/dashboard',
+    },
+    belt_system: {
+      black: '80%+ (Master)',
+      brown: '60-79% (Expert)',
+      green: '40-59% (Practitioner)',
+      yellow: '20-39% (Apprentice)',
+      white: '0-19% (Beginner)',
+    },
+  });
+});
+
 // ── Health check ───────────────────────────────────────
 app.get('/api/health', (_req, res) => {
   res.json({
@@ -66,6 +94,14 @@ app.use('/api/dashboard', dashboardRoutes);
 app.post('/api/cache/clear', authenticate, (_req, res) => {
   const stats = cache.clear();
   res.json({ message: 'Cache cleared', stats });
+});
+
+// ── Frontend static files ────────────────────────────────
+app.use('/app', express.static(path.join(__dirname, '..', 'client')));
+
+// SPA fallback — serve index.html for all /app/* routes
+app.get('/app/*', (_req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'client', 'index.html'));
 });
 
 // ── 404 handler for unmatched routes ───────────────────
