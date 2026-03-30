@@ -36,7 +36,7 @@
     "eslint": "^9.0.0",
     "globals": "^17.4.0",
     "jest": "^30.3.0",
-    "node-pg-migrate": "^7.0.0",
+    "node-pg-migrate": "^8.0.4",
     "prettier": "^3.5.0",
     "supertest": "^7.2.2"
   },
