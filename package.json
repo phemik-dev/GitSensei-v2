@@ -37,7 +37,7 @@
     "globals": "^17.4.0",
     "jest": "^30.3.0",
     "node-pg-migrate": "^7.0.0",
-    "prettier": "^3.5.0",
+    "prettier": "^3.8.2",
     "supertest": "^7.2.2"
   },
   "engines": {
